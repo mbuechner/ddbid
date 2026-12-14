@@ -1,10 +1,12 @@
 .git
 .github
-.mvn/wrapper/maven-wrapper.jar
 .vscode
 data
 docs
 target
+postgres-import
+*.sql
+*.sql.gz
 *.iml
 *.log
 .env

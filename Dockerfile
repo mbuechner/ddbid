@@ -1,17 +1,25 @@
 # syntax=docker/dockerfile:1.7
-FROM maven:3-amazoncorretto-25 AS build
+FROM docker.io/library/maven:3-amazoncorretto-25@sha256:cff2fcc05d57ecaab71da8db855afc92e7d7277f8e6491c2810d7dcc3f2761cd AS build
 
+# The image sets a directory here, but mvnw passes this variable as CLI arguments.
+ENV MAVEN_CONFIG=""
 WORKDIR /workspace
+COPY --chmod=0755 mvnw .
+COPY .mvn .mvn
 COPY pom.xml .
 # Warm project dependencies without traversing plugin/report graphs. The broader
 # dependency:go-offline goal can trip over stale npm WebJar version ranges.
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp dependency:resolve
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -ntp dependency:resolve
 COPY src ./src
 ARG SOURCE_DATE_EPOCH
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp \
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -ntp \
     ${SOURCE_DATE_EPOCH:+"-Dproject.build.outputTimestamp=$SOURCE_DATE_EPOCH"} verify
 
-FROM amazoncorretto:25
+FROM docker.io/library/amazoncorretto:25@sha256:a63dc70f13a34fb06b083223f4576b1f69ee7f0275d1a2344f6d51cb10f612b4
+
+# The Corretto 25 base still ships expat 2.8.3. Use a fixed AL2023 snapshot
+# until the base contains 2.11.0 or later. Upgrade never downgrades a newer RPM.
+RUN dnf --releasever=2023.12.20261211 -y upgrade expat && dnf clean all
 
 ENV TZ=Europe/Berlin \
     HOME=/app \
@@ -33,7 +41,8 @@ COPY --from=build --chown=ddbid:0 --chmod=0644 /workspace/target/ddbid.jar /app/
 COPY --from=build --chown=ddbid:0 --chmod=0644 /workspace/target/classes/META-INF/sbom/application.cdx.json /app/ddbid-sbom.json
 
 USER ddbid
-VOLUME ["/app/data"]
+# Tomcat creates its working directory even when the root filesystem is read-only.
+VOLUME ["/app/data", "/tmp"]
 EXPOSE 8080
 
 ENTRYPOINT ["java", "-Xms512M", "-Xmx1G", "-jar", "/app/ddbid.jar"]

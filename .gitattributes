@@ -1,0 +1,3 @@
+mvnw text eol=lf
+# Renovate's Maven manager uses LF-based offsets when replacing versions.
+pom.xml text eol=lf

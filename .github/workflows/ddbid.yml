@@ -1,0 +1,42 @@
+name: DDBid
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 8 * * *'
+      timezone: Europe/Berlin
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: Optional historical sha256 digest to scan without publishing
+        type: string
+        required: false
+
+permissions: {}
+
+jobs:
+  ddbid:
+    name: ddbid
+    uses: mbuechner/digestwerk/.github/workflows/delivery.yml@7e48df2b2f191fb5dbe00f4e831a1635a78dc388
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      issues: write
+    with:
+      service: ddbid
+      context: '.'
+      test_command: |
+        builder=$(awk '/^FROM / { print $2; exit }' Dockerfile)
+        docker run --rm --platform linux/amd64 -e MAVEN_CONFIG= --entrypoint ./mvnw \
+          -v "$PWD:/workspace" -w /workspace "$builder" -B -ntp verify
+      port: 8080
+      ready_path: /actuator/health/readiness
+      app_purl: 'pkg:maven/org.webjars.npm/chart.js@'
+      audit_digest: ${{ inputs.digest || '' }}
+      registry_only: ${{ vars.DIGESTWERK_REGISTRY_ONLY != 'false' }}
+    secrets:
+      OPENSHIFT_KUBECONFIG: ${{ secrets.DDBID_OPENSHIFT_KUBECONFIG }}

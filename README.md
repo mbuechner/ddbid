@@ -1,4 +1,4 @@
-[![Java CI with Maven](https://github.com/mbuechner/ddbid/actions/workflows/maven.yml/badge.svg)](https://github.com/mbuechner/ddbid/actions/workflows/maven.yml) [![Docker](https://github.com/mbuechner/ddbid/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/mbuechner/ddbid/actions/workflows/docker-publish.yml)
+[![DDBid](https://github.com/mbuechner/ddbid/actions/workflows/ddbid.yml/badge.svg)](https://github.com/mbuechner/ddbid/actions/workflows/ddbid.yml)
 
 # DDBid
 
@@ -14,7 +14,7 @@ DDBid ist ein kleines Spring-Boot-Tool fuer DDB-IDs: Dumps ziehen, alte und neue
 
 ## Lokal starten
 
-Der Build benötigt Java 25 LTS und Maven. Die CI verwendet Amazon Corretto 25.
+Der Build benötigt Java 25. Der Maven Wrapper legt die Maven-Version fest. Das Container-Image baut und startet die Anwendung mit Amazon Corretto 25.
 
 Entwicklungsmodus mit Spring Boot Maven Plugin:
 
@@ -43,7 +43,7 @@ SCHEDULER_ENABLED=false
 Als gebautes Boot-Jar:
 
 ```bash
-mvn -DskipTests package
+./mvnw -B -ntp verify
 java -jar target/ddbid.jar
 ```
 
@@ -99,14 +99,19 @@ SCHEDULER_ENABLED=false
 
 Im PostgreSQL-Modus bleibt `DDBID_DATABASE_FILE` ungenutzt, solange `DDBID_DATABASE_URL` gesetzt ist.
 
-### Container-Releases
+### Auslieferung mit Digestwerk
 
-- Ein **stabiles GitHub-Release** wie `v1.2.3` startet CI auf `main`. Quellcode und Dockerfile kommen vom Tag, dessen Commit den Release-Trigger enthalten muss.
-- **Täglich um 08:17 (Europe/Berlin)** prüft CI das neueste stabile Release, optional fixiert per `CONTAINER_RELEASE_TAG`. Neuer Commit, neue `linux/amd64`-Basis-Digests oder fehlender Image-Tag → Build. Gleiche Eingaben → CVE-Scan des vorhandenen Digests.
-- HTTP-Test, CVE-Scan von Image und vorhandener SBOM, dann Cosign und Push zu `ghcr.io/mbuechner/ddbid:<release_tag>`. Das gepflegte Release erhält auch `latest` und `tagged`. Behebbare High/Critical-CVEs blockieren die Freigabe.
-- **Manuell** über **Actions → Docker → Run workflow** auf `main`, optional mit `release_tag`.
+DDBid ist ein Spring-Boot-Dienst mit internem Scheduler. [CI](.github/workflows/ddbid.yml) prüft beide Basis-Pins und führt `./mvnw -B -ntp verify` aus. Docker-Digests und geeignete Patches erst nach erfolgreichem `ddbid / checks` am PR-Stand übernehmen. Solange GitHub diesen Check auf `main` nicht erzwingt, bleibt der [automatische Merge](renovate.json) aus. Hauptversionen erfordern Review. Die H2-Versionen 2.5.250 und 2.5.252 bleiben ausgeschlossen.
 
-Bei einem bestehenden GHCR-Paket dem Repo unter **Manage Actions access** Schreibzugriff geben.
+Für `main` veröffentlicht [Digestwerk](https://github.com/mbuechner/digestwerk/tree/7e48df2b2f191fb5dbe00f4e831a1635a78dc388) den Git-Stand als `ddbid-<SHA>` und baut aus diesem Tag im Kontext `.` für `linux/amd64`. Der tägliche Lauf um 08:17 Uhr (Europe/Berlin) verwendet den GHCR-Kandidaten `candidate-<SHA>` erneut. Syft muss Chart.js und OS-Pakete im CycloneDX-Inventar finden. Trivy prüft App und Betriebssystem. CRITICAL und HIGH mit Fix sperren die Freigabe. Erst nach HTTP 200 auf `/actuator/health/readiness` und erfolgreicher Cosign-Prüfung von Image und SBOM wechselt `ghcr.io/mbuechner/ddbid/ddbid:verified`. Die bisherigen Tags `mbuechner/ddbid:latest` und `:tagged` bleiben unberührt.
+
+```bash
+gh workflow run ddbid.yml --ref main                     # Kandidaten erneut prüfen
+gh workflow run ddbid.yml --ref main -f digest="$digest" # Historischer Scan ohne Freigabe
+gh run download "$run" -p 'evidence-ddbid-*'             # CycloneDX, Trivy, ggf. Sigstore
+```
+
+Ohne freigegebenen Test-Namespace bleibt der Workflow im GHCR-Modus. Für [OpenShift](https://github.com/mbuechner/digestwerk/blob/7e48df2b2f191fb5dbe00f4e831a1635a78dc388/openshift/README.md) erst `/tmp` und `/app/data` schreibbar mounten und `DDBID_OPENSHIFT_KUBECONFIG` auf den Test-Namespace beschränken. Erst dann `DIGESTWERK_REGISTRY_ONLY=false` setzen.
 
 ## Bestehende Daten
 

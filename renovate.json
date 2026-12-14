@@ -1,0 +1,22 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>mbuechner/digestwerk"],
+  "packageRules": [
+    {
+      "description": "Keep merges manual until main enforces ddbid / checks.",
+      "matchManagers": ["dockerfile", "maven", "maven-wrapper"],
+      "automerge": false
+    },
+    {
+      "matchManagers": ["maven"],
+      "matchPackageNames": ["org.webjars.npm:datatables.net*"],
+      "matchUpdateTypes": ["patch"],
+      "groupName": "DataTables WebJars"
+    },
+    {
+      "description": "Exclude H2 versions with known crash recovery data loss (h2database/h2database#4446).",
+      "matchPackageNames": ["com.h2database:h2"],
+      "allowedVersions": "!/^2\\.5\\.(250|252)$/"
+    }
+  ]
+}
