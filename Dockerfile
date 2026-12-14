@@ -15,7 +15,7 @@ ARG SOURCE_DATE_EPOCH
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -ntp \
     ${SOURCE_DATE_EPOCH:+"-Dproject.build.outputTimestamp=$SOURCE_DATE_EPOCH"} verify
 
-FROM docker.io/library/amazoncorretto:25@sha256:8ec3b667c8b2087609495965370a297826db5b3dd8c9a56e3025687780fb1c71
+FROM docker.io/library/amazoncorretto:25@sha256:a63dc70f13a34fb06b083223f4576b1f69ee7f0275d1a2344f6d51cb10f612b4
 
 # The Corretto 25 base still ships expat 2.8.3. Use a fixed AL2023 snapshot
 # until the base contains 2.11.0 or later. Upgrade never downgrades a newer RPM.
