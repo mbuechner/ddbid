@@ -2,7 +2,6 @@ name: DDBid
 
 on:
   pull_request:
-    branches: [main]
   merge_group:
   push:
     branches: [main]
@@ -30,7 +29,10 @@ jobs:
     with:
       service: ddbid
       context: '.'
-      test_command: JAVA_HOME="$JAVA_HOME_25_X64" ./mvnw -B -ntp verify
+      test_command: |
+        builder=$(awk '/^FROM / { print $2; exit }' Dockerfile)
+        docker run --rm --platform linux/amd64 -e MAVEN_CONFIG= --entrypoint ./mvnw \
+          -v "$PWD:/workspace" -w /workspace "$builder" -B -ntp verify
       port: 8080
       ready_path: /actuator/health/readiness
       app_purl: 'pkg:maven/org.webjars.npm/chart.js@'

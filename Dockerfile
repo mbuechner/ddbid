@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1.7
 FROM docker.io/library/maven:3-amazoncorretto-25@sha256:cff2fcc05d57ecaab71da8db855afc92e7d7277f8e6491c2810d7dcc3f2761cd AS build
 
+# The image sets a directory here, but mvnw passes this variable as CLI arguments.
+ENV MAVEN_CONFIG=""
 WORKDIR /workspace
 COPY --chmod=0755 mvnw .
 COPY .mvn .mvn
