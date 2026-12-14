@@ -101,7 +101,7 @@ Im PostgreSQL-Modus bleibt `DDBID_DATABASE_FILE` ungenutzt, solange `DDBID_DATAB
 
 ### Auslieferung mit Digestwerk
 
-DDBid ist ein Spring-Boot-Dienst mit internem Scheduler. [CI](.github/workflows/ddbid.yml) prüft beide Basis-Pins und führt `./mvnw -B -ntp verify` aus. Der [Renovate-Consumer](renovate.json) erlaubt Docker-Digests und geeignete Patches nach dem Pflichtcheck `ddbid / checks`. Hauptversionen erfordern Review. Die H2-Versionen 2.5.250 und 2.5.252 bleiben ausgeschlossen.
+DDBid ist ein Spring-Boot-Dienst mit internem Scheduler. [CI](.github/workflows/ddbid.yml) prüft beide Basis-Pins und führt `./mvnw -B -ntp verify` aus. Docker-Digests und geeignete Patches erst nach erfolgreichem `ddbid / checks` am PR-Stand übernehmen. Solange GitHub diesen Check auf `main` nicht erzwingt, bleibt der [automatische Merge](renovate.json) aus. Hauptversionen erfordern Review. Die H2-Versionen 2.5.250 und 2.5.252 bleiben ausgeschlossen.
 
 Für `main` veröffentlicht [Digestwerk](https://github.com/mbuechner/digestwerk/tree/7e48df2b2f191fb5dbe00f4e831a1635a78dc388) den Git-Stand als `ddbid-<SHA>` und baut aus diesem Tag im Kontext `.` für `linux/amd64`. Der tägliche Lauf um 08:17 Uhr (Europe/Berlin) verwendet den GHCR-Kandidaten `candidate-<SHA>` erneut. Syft muss Chart.js und OS-Pakete im CycloneDX-Inventar finden. Trivy prüft App und Betriebssystem. CRITICAL und HIGH mit Fix sperren die Freigabe. Erst nach HTTP 200 auf `/actuator/health/readiness` und erfolgreicher Cosign-Prüfung von Image und SBOM wechselt `ghcr.io/mbuechner/ddbid/ddbid:verified`. Die bisherigen Tags `mbuechner/ddbid:latest` und `:tagged` bleiben unberührt.
 

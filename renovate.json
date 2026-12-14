@@ -3,11 +3,9 @@
   "extends": ["github>mbuechner/digestwerk"],
   "packageRules": [
     {
-      "description": "Merge application patches only after the required DDBid check.",
-      "matchManagers": ["maven"],
-      "matchDepTypes": ["compile", "runtime"],
-      "matchUpdateTypes": ["patch"],
-      "automerge": true
+      "description": "Keep merges manual until main enforces ddbid / checks.",
+      "matchManagers": ["dockerfile", "maven", "maven-wrapper"],
+      "automerge": false
     },
     {
       "matchManagers": ["maven"],
@@ -18,8 +16,7 @@
     {
       "description": "Exclude H2 versions with known crash recovery data loss (h2database/h2database#4446).",
       "matchPackageNames": ["com.h2database:h2"],
-      "allowedVersions": "!/^2\\.5\\.(250|252)$/",
-      "automerge": false
+      "allowedVersions": "!/^2\\.5\\.(250|252)$/"
     }
   ]
 }
