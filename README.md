@@ -101,17 +101,49 @@ Im PostgreSQL-Modus bleibt `DDBID_DATABASE_FILE` ungenutzt, solange `DDBID_DATAB
 
 ### Auslieferung mit Digestwerk
 
-DDBid ist ein Spring-Boot-Dienst mit internem Scheduler. [CI](.github/workflows/ddbid.yml) prüft beide Basis-Pins und führt `./mvnw -B -ntp verify` aus. Docker-Digests und geeignete Patches erst nach erfolgreichem `ddbid / checks` am PR-Stand übernehmen. Solange GitHub diesen Check auf `main` nicht erzwingt, bleibt der [automatische Merge](renovate.json) aus. Hauptversionen erfordern Review. Die H2-Versionen 2.5.250 und 2.5.252 bleiben ausgeschlossen.
+DDBid liefert einen Spring-Boot-Dienst aus. Der [Scheduler](src/main/java/de/ddb/labs/ddbid/configuration/TaskSchedulerConfiguration.java) arbeitet im selben Prozess. Die native Probe ist `GET /actuator/health/readiness` auf Port 8080 (200, `UP`). Der übergeordnete Health-Endpunkt verlangt Anmeldung. [CI](.github/workflows/ddbid.yml) prüft die Basis-Pins und führt `./mvnw -B -ntp verify` im Corretto-25-Builder aus.
 
-Für `main` veröffentlicht [Digestwerk](https://github.com/mbuechner/digestwerk/tree/7e48df2b2f191fb5dbe00f4e831a1635a78dc388) den Git-Stand als `ddbid-<SHA>` und baut aus diesem Tag im Kontext `.` für `linux/amd64`. Der tägliche Lauf um 08:17 Uhr (Europe/Berlin) verwendet den GHCR-Kandidaten `candidate-<SHA>` erneut. Syft muss Chart.js und OS-Pakete im CycloneDX-Inventar finden. Trivy prüft App und Betriebssystem. CRITICAL und HIGH mit Fix sperren die Freigabe. Erst nach HTTP 200 auf `/actuator/health/readiness` und erfolgreicher Cosign-Prüfung von Image und SBOM wechselt `ghcr.io/mbuechner/ddbid/ddbid:verified`. Die bisherigen Tags `mbuechner/ddbid:latest` und `:tagged` bleiben unberührt.
+Die selbst gehostete Renovate-CLI (`renovate mbuechner/ddbid`) nutzt das [gemeinsame Preset](renovate.json). Digests und Patches erst nach grünem `ddbid / checks` und GitGuardian am PR-Stand übernehmen. Bis GitHub den Check auf `main` erzwingt, bleibt Auto-Merge aus. Hauptversionen wie [Corretto 27](https://github.com/mbuechner/ddbid/pull/8) brauchen Review. H2 2.5.250 und 2.5.252 bleiben ausgeschlossen.
+
+[Digestwerk](https://github.com/mbuechner/digestwerk/tree/7e48df2b2f191fb5dbe00f4e831a1635a78dc388) veröffentlicht `ddbid-<SHA>` von `main`, baut diesen Tag im Kontext `.` für `linux/amd64` und verwendet `candidate-<SHA>` täglich um 08:17 Uhr (Europe/Berlin) erneut. Syft muss Chart.js und OS-Pakete in CycloneDX finden. Trivy sperrt bei jedem CRITICAL und bei HIGH mit Fix. Erst nach anonymem Pull, Readiness und Cosign-Prüfung von Image und SBOM wechselt `ghcr.io/mbuechner/ddbid/ddbid:verified`. Die alten Tags `ghcr.io/mbuechner/ddbid:latest` und `:tagged` bleiben unberührt.
+
+#### Nachweise vom 14.12.2026
+
+| Prüfung | Ergebnis |
+|---|---|
+| [Corretto-Digest #7](https://github.com/mbuechner/ddbid/pull/7) über [#6](https://github.com/mbuechner/ddbid/pull/6) | [Release](https://github.com/mbuechner/ddbid/releases/tag/ddbid-51cfb23840b0c8fc21dd74d3ab96c2bc69cd7e4c) · [Kandidat](https://github.com/mbuechner/ddbid/actions/runs/49265000780) `sha256:f72d2c623c8aa7f7296a64703fecfb229e240bd298c992efa65ec9fa210b3ee3`. Nach einem [abgebrochenen Maven-Download](https://github.com/mbuechner/ddbid/issues/10) erfolgreich gebaut. Erneuter lokaler Trivy-Scan direkt aus GHCR mit identischem Digest, null Builds. |
+| [Chart.js 4.6.1 → 4.6.3 #9](https://github.com/mbuechner/ddbid/pull/9) | [Git-Release](https://github.com/mbuechner/ddbid/releases/tag/ddbid-93cf9ac5093a78180a827117c873d070d3e1f557) · [Freigabe](https://github.com/mbuechner/ddbid/actions/runs/49265768313) `sha256:7d8997a808fe5170df4045ec9b8987a9659d2faaa2965cf479832c2f9ac25b68`. Signierte SBOM entspricht dem CI-Artefakt (100 Maven, 144 RPM), Trivy ohne Befund. Anonym geladen, HTTP lieferte Chart.js 4.6.3. |
+| [Dockerfile-Pin, DataTables, Maven 3.10.3, JSZip](https://github.com/mbuechner/ddbid/releases/tag/ddbid-dab125dc7298a4ddc267ff835878673aae48f7ad) | PRs #11–14, [ein Build](https://github.com/mbuechner/ddbid/actions/runs/49266691232), [erster](https://github.com/mbuechner/ddbid/actions/runs/49266747486) und [zweiter Rescan](https://github.com/mbuechner/ddbid/actions/runs/49266777382) ohne Neubau von `sha256:6414a673fe922598dac926ddcc5b2ee11b205a7e6f20e750022e14e07ec2786e`. [Berichts-IDs und Prüfsummen](proof/ddbid-ghcr.json) |
+| [Isolierter Podman-Test](proof/ddbid-podman.json) | Für die reine Basisänderung genau ein Build, zwei Scans. Dreimal derselbe Blocker (23 Trivy-Befunde), ein POST im simulierten Issue-Dienst, `rolling` unverändert. Eine falsche Probe (401) löste den Rollback aus. Neuer Pod mit gesundem Manifest `25b0586e…`, gleicher `imageID` wie zuvor (`778a17ae…`, OCI-Konfigurationsdigest) und `UP`. |
+
+Die folgenden Bash-Befehle prüfen das Patch-Image. Der [lokale Test](scripts/check-delivery.py) nutzt die damaligen PR-Stände und die aktuelle Trivy-Datenbank. Neue Befunde können das Ergebnis ändern. Die Protokolle liegen unter `target/delivery-proof/`.
 
 ```bash
-gh workflow run ddbid.yml --ref main                     # Kandidaten erneut prüfen
-gh workflow run ddbid.yml --ref main -f digest="$digest" # Historischer Scan ohne Freigabe
-gh run download "$run" -p 'evidence-ddbid-*'             # CycloneDX, Trivy, ggf. Sigstore
+set -euo pipefail
+pin=7e48df2b2f191fb5dbe00f4e831a1635a78dc388
+digest=sha256:7d8997a808fe5170df4045ec9b8987a9659d2faaa2965cf479832c2f9ac25b68
+ref=ghcr.io/mbuechner/ddbid/ddbid@$digest
+signer=(--certificate-identity "https://github.com/mbuechner/digestwerk/.github/workflows/delivery.yml@$pin"
+        --certificate-oidc-issuer https://token.actions.githubusercontent.com
+        --certificate-github-workflow-repository mbuechner/ddbid)
+cosign verify "${signer[@]}" "$ref"
+cosign verify-attestation "${signer[@]}" --type cyclonedx "$ref" |
+  jq -se --arg sha "${digest#sha256:}" '
+    any(.. | objects | .payload? | strings | @base64d | fromjson;
+      any(.subject[]; .digest.sha256 == $sha) and
+      any(.predicate.components[]; .purl == "pkg:maven/org.webjars.npm/chart.js@4.6.3") and
+      any(.predicate.components[]; (.purl // "") | startswith("pkg:rpm/")))'
+trivy image --image-src remote --scanners vuln --list-all-pkgs "$ref"
+gh run download 49265768313 -p 'evidence-ddbid-*' -D target/patch  # 30 Tage
+gh workflow run ddbid.yml --ref main -f digest="$digest"          # nur historischer Scan
+
+# Lokale Wiederholung mit Python 3.10+, Podman (linux/amd64), regctl, Syft, Trivy und Cosign 3
+git clone https://github.com/mbuechner/digestwerk.git target/digestwerk
+git -C target/digestwerk checkout --detach "$pin"
+PYTHONPATH="$PWD/target/digestwerk" python scripts/check-delivery.py f4984d3 f3d0195
 ```
 
-Ohne freigegebenen Test-Namespace bleibt der Workflow im GHCR-Modus. Für [OpenShift](https://github.com/mbuechner/digestwerk/blob/7e48df2b2f191fb5dbe00f4e831a1635a78dc388/openshift/README.md) erst `/tmp` und `/app/data` schreibbar mounten und `DDBID_OPENSHIFT_KUBECONFIG` auf den Test-Namespace beschränken. Erst dann `DIGESTWERK_REGISTRY_ONLY=false` setzen.
+**Offen** bleiben der regelmäßige Renovate-Lauf sowie ImageStream, Deployment-Trigger und Rollback mit echter OpenShift-Pod-`imageID`. Ohne freigegebenen Test-Namespace endet die Auslieferung in GHCR. Für [OpenShift](https://github.com/mbuechner/digestwerk/blob/7e48df2b2f191fb5dbe00f4e831a1635a78dc388/openshift/README.md) zuerst `/tmp` und `/app/data` schreibbar mounten und `DDBID_OPENSHIFT_KUBECONFIG` auf den Test-Namespace beschränken. Erst dann `DIGESTWERK_REGISTRY_ONLY=false` setzen.
 
 ## Bestehende Daten
 

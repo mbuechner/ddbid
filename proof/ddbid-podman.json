@@ -1,0 +1,46 @@
+{
+  "environment": "local Podman, ephemeral registry and Cosign key",
+  "chart_pr_head": "f3d0195b87a5aaae0cb174afd5753757727934f3",
+  "builds": [
+    "01ffe4db3f6e5952063874a68e851bec5edf8408",
+    "f4984d3a2283d948297de9fb4d08fa68f1091a22",
+    "1cb70cacd570b20ed03bfe9a11cb0f420c4f3042"
+  ],
+  "initial": "sha256:fb9924a4053d7aabfffba5118784611ccffc7fc71737086182586dafbf852266",
+  "base": "sha256:6293b039f9bc4dfdca2876ce842c608e3fc52335db897afa512170d31a1768cf",
+  "patched": "sha256:25b0586e2208ebe502272794a61fc3104150571615f7eba3c6f8e60a913c9e7a",
+  "base_scans": [
+    "2026-12-14T09:34:53.2935586+01:00",
+    "2026-12-14T09:35:10.0003997+01:00"
+  ],
+  "rescan_builds": 0,
+  "blocked_rolling": [
+    "sha256:6293b039f9bc4dfdca2876ce842c608e3fc52335db897afa512170d31a1768cf",
+    "sha256:6293b039f9bc4dfdca2876ce842c608e3fc52335db897afa512170d31a1768cf",
+    "sha256:6293b039f9bc4dfdca2876ce842c608e3fc52335db897afa512170d31a1768cf"
+  ],
+  "trivy_blockers": 23,
+  "in_memory_posts": 1,
+  "healthy": {
+    "manifest": "sha256:25b0586e2208ebe502272794a61fc3104150571615f7eba3c6f8e60a913c9e7a",
+    "pod": "bcf502036b4ac0b04de9c86c7153d91f1906cd3c3b1fe7181c24e27e5d2542e8",
+    "imageID": "sha256:778a17ae28485e5c50b20a0adfab643c5ce8754c55419da73b3d16512e737ade",
+    "config": "sha256:778a17ae28485e5c50b20a0adfab643c5ce8754c55419da73b3d16512e737ade",
+    "readiness": {
+      "status": "UP"
+    },
+    "chart": "4.6.3"
+  },
+  "failed_probe": "GET /actuator/health returned 401",
+  "withdrawn": "sha256:6293b039f9bc4dfdca2876ce842c608e3fc52335db897afa512170d31a1768cf",
+  "restored": {
+    "manifest": "sha256:25b0586e2208ebe502272794a61fc3104150571615f7eba3c6f8e60a913c9e7a",
+    "pod": "88b5f59fb87b81df2b176ea55df51aa7469ae4c2b74f69b464d6a0389d3bff83",
+    "imageID": "sha256:778a17ae28485e5c50b20a0adfab643c5ce8754c55419da73b3d16512e737ade",
+    "config": "sha256:778a17ae28485e5c50b20a0adfab643c5ce8754c55419da73b3d16512e737ade",
+    "readiness": {
+      "status": "UP"
+    },
+    "chart": "4.6.3"
+  }
+}

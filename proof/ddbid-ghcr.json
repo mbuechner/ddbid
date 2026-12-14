@@ -1,0 +1,106 @@
+{
+  "image": "ghcr.io/mbuechner/ddbid/ddbid",
+  "platform": "linux/amd64",
+  "signer": "https://github.com/mbuechner/digestwerk/.github/workflows/delivery.yml@7e48df2b2f191fb5dbe00f4e831a1635a78dc388",
+  "releases": [
+    {
+      "release": "ddbid-51cfb23840b0c8fc21dd74d3ab96c2bc69cd7e4c",
+      "manifest": "sha256:f72d2c623c8aa7f7296a64703fecfb229e240bd298c992efa65ec9fa210b3ee3",
+      "config": "sha256:b6de2eddf8ae0239424feaa8d5cff74469d50f41c2e7fd8ba1dbacc840a98cb3",
+      "cyclonedx": "sha256:2050476c7025c737c161275dd20ecb9fc197c16f18eeedbaf7d685afcee5975e",
+      "maven": 100,
+      "rpm": 144,
+      "chart_js": "pkg:maven/org.webjars.npm/chart.js@4.6.1",
+      "scans": [
+        {
+          "run": 49265000780,
+          "created_at": "2026-12-14T10:29:07.275405639Z",
+          "report": "01a27419-564b-7629-99a9-7d767516709b",
+          "trivy": "sha256:bc50c828bf8150693b112301a0d14f414a052a7104fcb70656bb87d6cef4322b",
+          "packages": {
+            "amazon": 144,
+            "jar": 99
+          },
+          "findings": 0
+        },
+        {
+          "run": "local CLI, GHCR read-only",
+          "created_at": "2026-12-14T11:34:07.5076725+01:00",
+          "report": "01a2741d-eb13-7a42-91e6-95ed7dd5b9e8",
+          "trivy": "sha256:1f8088679dd3188b5b17f0ccf281d71991c2fd12793611cedf1f3f19104636d8",
+          "packages": {
+            "amazon": 144,
+            "jar": 99
+          },
+          "findings": 0
+        }
+      ]
+    },
+    {
+      "release": "ddbid-93cf9ac5093a78180a827117c873d070d3e1f557",
+      "manifest": "sha256:7d8997a808fe5170df4045ec9b8987a9659d2faaa2965cf479832c2f9ac25b68",
+      "config": "sha256:9dea9f18df640b3fd7fb7491ac8b65a5c89b72cf6e097eff3e931ece468a4225",
+      "cyclonedx": "sha256:467a80b7784a299bab0d9deff3022bde26f3dd9e43d0a9b1c81d787afb561a61",
+      "maven": 100,
+      "rpm": 144,
+      "chart_js": "pkg:maven/org.webjars.npm/chart.js@4.6.3",
+      "scans": [
+        {
+          "run": 49265768313,
+          "created_at": "2026-12-14T10:34:32.291958284Z",
+          "report": "01a2741e-4be3-7e97-b5b8-6d34242bfc91",
+          "trivy": "sha256:c7257d06a49aac69af1ed5d5e4365146c4416faea4534729416a2906f248c9c7",
+          "packages": {
+            "amazon": 144,
+            "jar": 99
+          },
+          "findings": 0
+        }
+      ]
+    },
+    {
+      "release": "ddbid-dab125dc7298a4ddc267ff835878673aae48f7ad",
+      "manifest": "sha256:6414a673fe922598dac926ddcc5b2ee11b205a7e6f20e750022e14e07ec2786e",
+      "config": "sha256:ee66f63341ab8ade3bab50dc41e0b3afca28da693fde23b59a3496b14bcfbe02",
+      "cyclonedx": "sha256:98a3c403719b057f69a0485600afe9c20ea848b0c1c1b5c1b494464d69795990",
+      "maven": 101,
+      "rpm": 144,
+      "chart_js": "pkg:maven/org.webjars.npm/chart.js@4.6.3",
+      "scans": [
+        {
+          "run": 49266691232,
+          "created_at": "2026-12-14T10:39:15.990339033Z",
+          "report": "01a27422-a016-7526-aa06-3607be391f81",
+          "trivy": "sha256:49f63cb787b9f038b09894397ab86cf9e8cfcaa7b535a047200e1c4749d39596",
+          "packages": {
+            "amazon": 144,
+            "jar": 99
+          },
+          "findings": 0
+        },
+        {
+          "run": 49266747486,
+          "created_at": "2026-12-14T10:40:57.152769703Z",
+          "report": "01a27424-2b40-7bb4-a03a-a9eb25933477",
+          "trivy": "sha256:e6f16515c316cc1de9eed52d4c9f8016e0c153f67dcee789043d4a6df2d2c851",
+          "packages": {
+            "amazon": 144,
+            "jar": 99
+          },
+          "findings": 0
+        },
+        {
+          "run": 49266777382,
+          "created_at": "2026-12-14T10:42:17.929443583Z",
+          "report": "01a27425-66c9-76bd-85e0-ea6f07bbe41f",
+          "trivy": "sha256:f58dd23f3268f196fc8cbda89e0f5dad39a2849648d74fd7204ce5d806aa5ed7",
+          "packages": {
+            "amazon": 144,
+            "jar": 99
+          },
+          "findings": 0
+        }
+      ]
+    }
+  ]
+}
