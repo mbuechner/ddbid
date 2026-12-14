@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
 FROM docker.io/library/maven:3-amazoncorretto-25@sha256:cff2fcc05d57ecaab71da8db855afc92e7d7277f8e6491c2810d7dcc3f2761cd AS build
 
 # The image sets a directory here, but mvnw passes this variable as CLI arguments.
